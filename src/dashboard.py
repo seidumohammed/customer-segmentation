@@ -39,14 +39,14 @@ def load_data() -> pd.DataFrame:
 df = load_data()
 
 st.title("Customer Segmentation Dashboard")
-st.caption("RFM + KMeans segmentation on the Online Retail II dataset (5,878 customers, $17.7M lifetime revenue)")
+st.caption("RFM + KMeans segmentation on the Online Retail II dataset (5,878 customers, £17.7M lifetime revenue)")
 
 segments = st.multiselect("Filter by segment", SEGMENT_ORDER, default=SEGMENT_ORDER)
 filtered = df[df["segment"].isin(segments)]
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Customers shown", f"{len(filtered):,}")
-col2.metric("Total revenue", f"${filtered['monetary'].sum():,.0f}")
+col2.metric("Total revenue", f"£{filtered['monetary'].sum():,.0f}")
 col3.metric("Avg orders / customer", f"{filtered['frequency'].mean():.1f}")
 
 st.subheader("Revenue concentration by segment")
@@ -63,7 +63,7 @@ bar = (
     .mark_bar()
     .encode(
         x=alt.X("segment:N", sort=SEGMENT_ORDER, title="Segment"),
-        y=alt.Y("total_revenue:Q", title="Total revenue ($)"),
+        y=alt.Y("total_revenue:Q", title="Total revenue (£)"),
         color=alt.Color("segment:N", scale=alt.Scale(domain=list(SEGMENT_COLORS.keys()), range=list(SEGMENT_COLORS.values())), legend=None),
         tooltip=["segment", "customers", "total_revenue", "pct_customers", "pct_revenue"],
     )
@@ -87,7 +87,7 @@ scatter = (
     .encode(
         x=alt.X("recency_days:Q", title="Recency (days since last order)"),
         y=alt.Y("frequency:Q", title="Frequency (orders)"),
-        size=alt.Size("monetary:Q", title="Lifetime spend ($)"),
+        size=alt.Size("monetary:Q", title="Lifetime spend (£)"),
         color=alt.Color("segment:N", scale=alt.Scale(domain=list(SEGMENT_COLORS.keys()), range=list(SEGMENT_COLORS.values()))),
         tooltip=["customer_id", "recency_days", "frequency", "monetary", "segment"],
     )

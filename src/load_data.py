@@ -12,13 +12,13 @@ Usage:
 """
 
 import io
-import os
 import zipfile
 from pathlib import Path
 
 import pandas as pd
 import requests
-from sqlalchemy import create_engine
+
+from db import get_engine
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -67,16 +67,8 @@ def load_transactions(xlsx_path: Path) -> pd.DataFrame:
 
 
 def write_to_db(df: pd.DataFrame) -> None:
-    database_url = os.environ.get("DATABASE_URL")
-    if database_url:
-        print(f"Loading {len(df):,} rows into cloud database ...")
-        engine = create_engine(database_url)
-    else:
-        PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-        db_path = PROCESSED_DIR / "warehouse.db"
-        print(f"No DATABASE_URL set, loading {len(df):,} rows into local SQLite at {db_path} ...")
-        engine = create_engine(f"sqlite:///{db_path}")
-
+    engine = get_engine(PROCESSED_DIR / "warehouse.db")
+    print(f"Loading {len(df):,} rows into {engine.url.render_as_string(hide_password=True)} ...")
     df.to_sql("raw_transactions", engine, if_exists="replace", index=False, chunksize=10_000)
     print("Load complete.")
 

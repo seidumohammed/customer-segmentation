@@ -1,40 +1,33 @@
 """
-Execute the SQL files in sql/ against the warehouse (local SQLite by default,
-or DATABASE_URL if set) to build clean_transactions and customer_rfm.
+Execute the RFM SQL against the warehouse (local SQLite by default, or
+DATABASE_URL if set) to build clean_transactions and customer_rfm.
 
 Usage:
     python src/run_sql.py
 """
 
-import os
 from pathlib import Path
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
+
+from db import get_engine, is_postgres
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "sql"
-SQL_FILES = ["02_rfm.sql"]  # 01_schema.sql only needed for a fresh Postgres instance
-
-
-def get_engine():
-    database_url = os.environ.get("DATABASE_URL")
-    if database_url:
-        return create_engine(database_url)
-    db_path = ROOT / "data" / "processed" / "warehouse.db"
-    return create_engine(f"sqlite:///{db_path}")
 
 
 def main() -> None:
-    engine = get_engine()
+    engine = get_engine(ROOT / "data" / "processed" / "warehouse.db")
+    sql_file = "02_rfm_postgres.sql" if is_postgres(engine) else "02_rfm.sql"
+    sql_path = SQL_DIR / sql_file
+
+    print(f"Running {sql_path.name} against {engine.url.render_as_string(hide_password=True)} ...")
+    script = sql_path.read_text()
     with engine.begin() as conn:
-        for filename in SQL_FILES:
-            sql_path = SQL_DIR / filename
-            print(f"Running {sql_path.name} ...")
-            script = sql_path.read_text()
-            for statement in script.split(";"):
-                statement = statement.strip()
-                if statement:
-                    conn.execute(text(statement))
+        for statement in script.split(";"):
+            statement = statement.strip()
+            if statement:
+                conn.execute(text(statement))
     print("Done. clean_transactions and customer_rfm tables are ready.")
 
 

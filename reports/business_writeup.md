@@ -2,7 +2,7 @@
 
 **Dataset:** Online Retail II (UCI) — 1,067,371 line items, Dec 2009–Dec 2011, UK-based online retailer.
 **Method:** RFM (Recency, Frequency, Monetary) per customer, computed in SQL from cleaned transactions (cancellations and missing customer IDs excluded), then KMeans clustering (k=4) on log-transformed, standardized RFM features.
-**Population:** 5,878 customers, $17.74M in total historical revenue.
+**Population:** 5,878 customers, £17.74M in total historical revenue.
 
 ## Headline finding
 
@@ -12,28 +12,28 @@
 
 | Segment | Customers | % of customers | % of revenue | Avg recency (days) | Avg orders | Avg lifetime spend |
 |---|---|---|---|---|---|---|
-| **Champions** | 1,117 | 19.0% | 72.2% | 25 | 20.0 | $11,466 |
-| **At-Risk (was valuable)** | 1,478 | 25.1% | 17.9% | 211 | 5.4 | $2,148 |
-| **Loyal / High-Value** | 1,228 | 20.9% | 5.9% | 28 | 3.0 | $855 |
-| **Low-Value / Dormant** | 2,055 | 35.0% | 4.0% | 393 | 1.4 | $346 |
+| **Champions** | 1,117 | 19.0% | 72.2% | 25 | 20.0 | £11,466 |
+| **At-Risk (was valuable)** | 1,478 | 25.1% | 17.9% | 211 | 5.4 | £2,148 |
+| **Loyal / High-Value** | 1,228 | 20.9% | 5.9% | 28 | 3.0 | £855 |
+| **Low-Value / Dormant** | 2,055 | 35.0% | 4.0% | 393 | 1.4 | £346 |
 
 *("Loyal / High-Value" here means recently active with average order frequency but below-median spend — i.e., engaged customers still growing into higher value, not yet big spenders.)*
 
 ## What each segment means and what to do about it
 
-**Champions (1,117 customers, $12.8M lifetime revenue)**
+**Champions (1,117 customers, £12.8M lifetime revenue)**
 Buy often (20 orders on average), spend heavily, and purchased recently (25 days ago on average). These customers are not price-sensitive discount targets — a blanket discount here is money left on the table.
 - *Action:* white-glove retention — early access to new stock, a loyalty tier, dedicated account contact for the top decile. Losing even 5% of this group to a competitor is a bigger revenue hit than losing 50% of the Dormant segment.
 
-**At-Risk / was valuable (1,478 customers, $3.2M lifetime revenue)**
-Used to order frequently and spend well (5.4 orders, $2,148 lifetime) but haven't purchased in ~7 months on average. This is the segment with the single largest recoverable upside.
-- *Action:* time-boxed win-back campaign — personalized "we miss you" offer referencing their past purchase category, with urgency (e.g., 14-day window). Even a 15% reactivation rate here is worth roughly $475K in reactivated lifetime value.
+**At-Risk / was valuable (1,478 customers, £3.2M lifetime revenue)**
+Used to order frequently and spend well (5.4 orders, £2,148 lifetime) but haven't purchased in ~7 months on average. This is the segment with the single largest recoverable upside.
+- *Action:* time-boxed win-back campaign — personalized "we miss you" offer referencing their past purchase category, with urgency (e.g., 14-day window). Even a 15% reactivation rate here is worth roughly £475K in reactivated lifetime value.
 
-**Loyal / High-Value — recent, engaged, growing (1,228 customers, $1.0M lifetime revenue)**
+**Loyal / High-Value — recent, engaged, growing (1,228 customers, £1.0M lifetime revenue)**
 Recently active, ordering at an average cadence, but haven't yet crossed into high-spend territory. This is the group most likely to convert into tomorrow's Champions with the right nudge.
 - *Action:* upsell/cross-sell nurture — bundle offers, "customers like you also bought," volume-discount tiers to increase order size and frequency.
 
-**Low-Value / Dormant (2,055 customers, $0.7M lifetime revenue)**
+**Low-Value / Dormant (2,055 customers, £0.7M lifetime revenue)**
 Largest group by headcount (35%) but smallest revenue contribution (4%). Recency averages 393 days — effectively churned.
 - *Action:* low-cost automated touch only (generic newsletter, seasonal promo). Do not spend sales/CS time here — the math doesn't support it. A small, cheap reactivation email is worth testing, but this segment should not compete for budget against At-Risk or Champions initiatives.
 

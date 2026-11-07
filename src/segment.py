@@ -9,7 +9,6 @@ Usage:
     python src/segment.py
 """
 
-import os
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +16,8 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
-from sqlalchemy import create_engine
+
+from db import get_engine
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS_DIR = ROOT / "reports"
@@ -25,19 +25,6 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 
 K_RANGE = range(2, 8)
 RANDOM_STATE = 42
-
-SEGMENT_LABELS = {
-    # Assigned after inspecting cluster centers in the writeup -- see reports/business_writeup.md
-    # Placeholder ordinal labels; renamed to business names once centers are inspected.
-}
-
-
-def get_engine():
-    database_url = os.environ.get("DATABASE_URL")
-    if database_url:
-        return create_engine(database_url)
-    db_path = PROCESSED_DIR / "warehouse.db"
-    return create_engine(f"sqlite:///{db_path}")
 
 
 def choose_k(X_scaled: np.ndarray) -> tuple[int, pd.DataFrame]:
@@ -52,9 +39,9 @@ def choose_k(X_scaled: np.ndarray) -> tuple[int, pd.DataFrame]:
     # The pure argmax silhouette on RFM data is almost always k=2 (just
     # "spenders" vs "everyone else") because that split is geometrically
     # cleanest -- but it's not actionable for a marketing team. We instead
-    # pick the smallest k>=3 that's a local peak in silhouette (beats both
-    # neighbors), trading a little statistical purity for a segmentation
-    # granular enough to drive different campaigns. See reports/business_writeup.md.
+    # take the k>=3 with the highest silhouette score, trading a little
+    # statistical purity for a segmentation granular enough to drive
+    # different campaigns. See reports/business_writeup.md.
     candidates = scores_df[scores_df["k"] >= 3].reset_index(drop=True)
     best_k = int(candidates.loc[candidates["silhouette"].idxmax(), "k"])
     return best_k, scores_df
@@ -82,7 +69,7 @@ def label_segment(row: pd.Series, medians: pd.Series) -> str:
 
 
 def main() -> None:
-    engine = get_engine()
+    engine = get_engine(PROCESSED_DIR / "warehouse.db")
     rfm = pd.read_sql("SELECT * FROM customer_rfm", engine)
 
     # RFM features are heavily right-skewed (a few whale customers dominate

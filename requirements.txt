@@ -7,3 +7,6 @@ requests
 streamlit
 matplotlib
 python-dotenv
+psycopg[binary]
+altair
+pytest
