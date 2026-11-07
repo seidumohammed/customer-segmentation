@@ -1,0 +1,9 @@
+pandas
+numpy
+scikit-learn
+sqlalchemy
+openpyxl
+requests
+streamlit
+matplotlib
+python-dotenv

@@ -1,0 +1,5 @@
+segment,customers,avg_recency,avg_frequency,avg_monetary,total_monetary
+Champions,1117,24.8,20.0,11466.0,12807537.1
+At-Risk (was valuable),1478,210.7,5.4,2148.2,3175012.7
+Loyal / High-Value,1228,27.6,3.0,855.0,1049932.9
+Low-Value / Dormant,2055,393.0,1.4,346.0,710946.5
