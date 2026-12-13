@@ -1,50 +1,61 @@
-# Customer Segmentation — Business Writeup
+# Customer segmentation: what it shows and what to try
 
-**Dataset:** Online Retail II (UCI) — 1,067,371 line items, Dec 2009–Dec 2011, UK-based online retailer.
-**Method:** RFM (Recency, Frequency, Monetary) per customer, computed in SQL from cleaned transactions (cancellations and missing customer IDs excluded), then KMeans clustering (k=4) on log-transformed, standardized RFM features.
-**Population:** 5,878 customers, £17.74M in total historical revenue.
+**Data:** Online Retail II (UCI), a UK online retailer, December 2009 to December 2011.
+**Customers:** 5,878 with an ID, who placed £17.43M of orders before cancellations.
+**Method:** recency, frequency and monetary value per customer, grouped with KMeans.
 
-## Headline finding
+## Main finding
 
-**19% of customers (Champions) generate 72% of revenue.** This is a textbook Pareto pattern — it means the single highest-leverage move isn't acquiring new customers, it's protecting and growing this small group, and it means a "one-size-fits-all" email campaign is wasting most of its effort on customers who will never be equally valuable.
+**19% of customers (the Champions) bring in 72% of sales.** Keeping this small group
+matters more to sales than any other group, and one campaign for everyone spends most of
+its effort on customers who buy little.
 
-## Segment profiles
-
-| Segment | Customers | % of customers | % of revenue | Avg recency (days) | Avg orders | Avg lifetime spend |
+| Segment | Customers | Share of customers | Share of sales | Average days since last order | Average orders | Average spend |
 |---|---|---|---|---|---|---|
-| **Champions** | 1,117 | 19.0% | 72.2% | 25 | 20.0 | £11,466 |
-| **At-Risk (was valuable)** | 1,478 | 25.1% | 17.9% | 211 | 5.4 | £2,148 |
-| **Loyal / High-Value** | 1,228 | 20.9% | 5.9% | 28 | 3.0 | £855 |
-| **Low-Value / Dormant** | 2,055 | 35.0% | 4.0% | 393 | 1.4 | £346 |
+| **Champions** | 1,117 | 19.0% | 72.1% | 25 | 20.0 | £11,246 |
+| **At-Risk (was valuable)** | 1,472 | 25.0% | 18.0% | 210 | 5.4 | £2,126 |
+| **Active / Mid-Value** | 1,230 | 20.9% | 5.9% | 28 | 3.0 | £842 |
+| **Low-Value / Dormant** | 2,059 | 35.0% | 4.0% | 393 | 1.4 | £342 |
 
-*("Loyal / High-Value" here means recently active with average order frequency but below-median spend — i.e., engaged customers still growing into higher value, not yet big spenders.)*
+## What each group looks like, and what to test
 
-## What each segment means and what to do about it
+The data shows who bought what. It does not show costs, margins or replies to past
+campaigns, so the actions below are ideas to test, not proven results.
 
-**Champions (1,117 customers, £12.8M lifetime revenue)**
-Buy often (20 orders on average), spend heavily, and purchased recently (25 days ago on average). These customers are not price-sensitive discount targets — a blanket discount here is money left on the table.
-- *Action:* white-glove retention — early access to new stock, a loyalty tier, dedicated account contact for the top decile. Losing even 5% of this group to a competitor is a bigger revenue hit than losing 50% of the Dormant segment.
+**Champions (£12.6M of sales).** They order often and ordered about 25 days ago on
+average. Losing 5% of their sales (£0.63M) would cost more than losing half of the
+Dormant group's (£0.35M). *Test:* early access to new stock or a named contact, measured
+by whether they keep ordering. A blanket discount is a risk here, because they already
+buy without one.
 
-**At-Risk / was valuable (1,478 customers, £3.2M lifetime revenue)**
-Used to order frequently and spend well (5.4 orders, £2,148 lifetime) but haven't purchased in ~7 months on average. This is the segment with the single largest recoverable upside.
-- *Action:* time-boxed win-back campaign — personalized "we miss you" offer referencing their past purchase category, with urgency (e.g., 14-day window). Even a 15% reactivation rate here is worth roughly £475K in reactivated lifetime value.
+**At-Risk, was valuable (£3.1M of sales).** They used to order, but not for about seven
+months on average. *Test:* a win-back offer sent to a random half of the group, with the
+other half as a control. For scale, 15% of this group's past sales is about £0.47M. That
+is two years of sales, so a real campaign should expect less.
 
-**Loyal / High-Value — recent, engaged, growing (1,228 customers, £1.0M lifetime revenue)**
-Recently active, ordering at an average cadence, but haven't yet crossed into high-spend territory. This is the group most likely to convert into tomorrow's Champions with the right nudge.
-- *Action:* upsell/cross-sell nurture — bundle offers, "customers like you also bought," volume-discount tiers to increase order size and frequency.
+**Active / Mid-Value (£1.0M of sales).** They ordered recently and about as often as the
+median customer, but spend slightly less. *Test:* bundles or volume prices that raise the
+size of an order.
 
-**Low-Value / Dormant (2,055 customers, £0.7M lifetime revenue)**
-Largest group by headcount (35%) but smallest revenue contribution (4%). Recency averages 393 days — effectively churned.
-- *Action:* low-cost automated touch only (generic newsletter, seasonal promo). Do not spend sales/CS time here — the math doesn't support it. A small, cheap reactivation email is worth testing, but this segment should not compete for budget against At-Risk or Champions initiatives.
+**Low-Value / Dormant (£0.7M of sales).** The largest group and the smallest share of
+sales. The last order was 393 days ago on average. *Test:* only low-cost automated
+messages.
 
-## Suggested next steps for the business
+## Suggested order of work
 
-1. Launch the At-Risk win-back campaign first — it has the clearest, highest-ROI action and a defined success metric (reactivation rate × recovered lifetime value).
-2. Set up an automated monthly re-run of this segmentation (the pipeline already supports this) so customers moving between segments (e.g., Champion → At-Risk) trigger an alert before they fully churn.
-3. Track whether "Loyal / High-Value" customers who receive the upsell nurture graduate into Champions within 2 quarters — this validates whether the segmentation is actually driving behavior change, not just describing it.
+1. Run the win-back test on the At-Risk group first, with a control group.
+2. Re-run the segmentation each month and list the customers who have moved from
+   Champions to At-Risk.
+3. Check after six months whether Active customers who got the offer became Champions more
+   often than those who did not.
 
-## Methodology notes (for technical reviewers)
+## Notes on the method
 
-- RFM features are log-transformed before scaling — Monetary and Frequency are heavily right-skewed by a small number of whale customers, and without the transform, KMeans just isolates those outliers into their own tiny cluster (silhouette-optimal at k=2, but not business-actionable).
-- k was chosen as the smallest local peak in silhouette score at k≥3 (k=4, silhouette 0.365) rather than the global argmax (k=2, silhouette 0.440) — the 2-cluster solution is statistically "cleaner" but only separates "spenders" from "everyone else," which doesn't support differentiated campaigns. This is a documented, deliberate trade of statistical purity for business granularity, not an error. See `src/segment.py::choose_k`.
-- Segment labels are assigned from an explicit engagement score (count of RFM dimensions above the population median, tie-broken by recency) rather than an ad hoc rule chain, to guarantee every cluster gets an unambiguous label.
+- RFM values are log-transformed before scaling. A few very large buyers otherwise pull a
+  group of their own.
+- Two groups give the best silhouette score (0.44) but only separate big spenders from
+  everyone else. Four groups is the best score from three upwards (0.37). This trades a
+  cleaner split for one a marketing team can act on. See `choose_k` in `src/segment.py`.
+- Each group is named by whether its average meets the median customer on the three
+  measures, with recency deciding between active and lapsing groups.
+- The limits are listed in the [README](../README.md#limits).

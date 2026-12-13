@@ -1,0 +1,10 @@
+check,value
+rows_after_removing_overlap,1044848.0
+rows_without_customer_id_pct,22.519
+sales_without_customer_id_pct,15.108
+sales_with_customer_id_gbp,17431551.178
+cancelled_with_customer_id_gbp,1087882.14
+champions_share_of_customers_pct,19.003
+champions_share_of_sales_pct,72.064
+champions_share_net_of_cancelled_pct,72.239
+lowest_agreement_across_five_other_seeds_ari,0.996

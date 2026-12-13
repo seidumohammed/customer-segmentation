@@ -53,7 +53,11 @@ def label_segment(row: pd.Series, medians: pd.Series) -> str:
     between still-engaged and lapsing customers. Covers all 8 combinations
     explicitly -- an earlier if/elif chain had an uncovered case (recent +
     average frequency + below-median spend) that silently fell through to
-    "Low-Value / Dormant", mislabeling an actually-engaged group."""
+    "Low-Value / Dormant", mislabeling an actually-engaged group.
+
+    "Active / Mid-Value" means recent plus one of the other two. It is not
+    called high value, because in this data the group spends slightly less than
+    the median customer."""
     recent = row["recency_days"] <= medians["recency_days"]
     frequent = row["frequency"] >= medians["frequency"]
     high_value = row["monetary"] >= medians["monetary"]
@@ -62,7 +66,7 @@ def label_segment(row: pd.Series, medians: pd.Series) -> str:
     if score == 3:
         return "Champions"
     if score == 2:
-        return "Loyal / High-Value" if recent else "At-Risk (was valuable)"
+        return "Active / Mid-Value" if recent else "At-Risk (was valuable)"
     if score == 1:
         return "New / Onboarding" if recent else "At-Risk (was valuable)"
     return "Low-Value / Dormant"

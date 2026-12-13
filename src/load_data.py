@@ -3,8 +3,7 @@ Download the Online Retail II dataset (UCI) and load raw transactions into a dat
 
 By default writes to a local SQLite file at data/processed/warehouse.db so the
 pipeline runs with zero infra. Set DATABASE_URL (e.g. a Supabase/Neon Postgres
-connection string) to load into a real cloud Postgres instance instead -- that's
-the version to point at from the deployed dashboard.
+connection string) to load into a real cloud Postgres instance instead.
 
 Usage:
     python src/load_data.py
@@ -57,11 +56,25 @@ def download_dataset() -> Path:
     return xlsx_path
 
 
+def combine_sheets(sheets: list[pd.DataFrame]) -> pd.DataFrame:
+    """Join the yearly sheets, keeping the days they share only once.
+
+    The first sheet runs to 9 December 2010 and the second starts on
+    1 December 2010. The 22,523 rows in between are identical in both, so
+    joining the sheets as they are counts those sales twice. Each sheet is cut
+    where the next one starts.
+    """
+    sheets = sorted(sheets, key=lambda s: s["invoice_date"].min())
+    starts = [s["invoice_date"].min() for s in sheets[1:]]
+    kept = [s[s["invoice_date"] < start] for s, start in zip(sheets, starts)]
+    return pd.concat([*kept, sheets[-1]], ignore_index=True)
+
+
 def load_transactions(xlsx_path: Path) -> pd.DataFrame:
     print("Reading both sheets (2009-2010 and 2010-2011) ...")
     sheets = pd.read_excel(xlsx_path, sheet_name=None)
-    df = pd.concat(sheets.values(), ignore_index=True)
-    df = df.rename(columns=COLUMN_RENAME)
+    df = combine_sheets([s.rename(columns=COLUMN_RENAME) for s in sheets.values()])
+    print(f"Dropped {sum(map(len, sheets.values())) - len(df):,} rows that appear in both sheets")
     df["customer_id"] = df["customer_id"].astype("Int64").astype(str)
     return df[list(COLUMN_RENAME.values())]
 
